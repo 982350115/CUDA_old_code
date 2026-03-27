@@ -1233,5 +1233,11 @@
     <ClInclude Include="CDelaunayTool_Average.h">
       <Filter>Header Files\算法</Filter>
     </ClInclude>
+    <ClInclude Include="DexelCudaHelper.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CudaCompile Include="..\CAMToolsCuda\kernel.cu" />
   </ItemGroup>
 </Project>
