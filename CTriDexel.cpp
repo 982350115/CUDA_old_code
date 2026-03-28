@@ -79,18 +79,41 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
     // [3. 呼叫显卡跑起来]
 	for (int axis0 = 0; axis0 < 3; axis0++)
 	{
+		set_dexel(axis0, _interval); // 确保每一面都已经根据界限分配好基础表格阵列
+
         // 计算在这个指定方向上投射“射线阵列”的长、宽根数
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
-        // 让显卡去处理这个面的所有射线！
-		ExecuteGPUDexelization(
+        std::vector<float> res_starts(numWidth * numHeight);
+        std::vector<float> res_ends(numWidth * numHeight);
+        std::vector<char> res_valids(numWidth * numHeight);
+
+        ExecuteGPUDexelization(
             numWidth, numHeight, 
             axis0, _interval, 
             bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), dev_indices.data(), numTriangles, 
-            &dexel_set[axis0]
+            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+            dev_indices.data(), numTriangles, 
+            res_starts.data(), res_ends.data(), res_valids.data()
         );
+
+        int bas_h = dexel_set[axis0].get_min_h();
+        int bas_v = dexel_set[axis0].get_min_v();
+
+        for (int y = 0; y < numHeight; ++y) {
+            for (int x = 0; x < numWidth; ++x) {
+                int linearIndex = y * numWidth + x;
+                if (res_valids[linearIndex]) { // bool 为 true 说明这一根射线击中了目标
+                    int real_h = bas_h + x;
+                    int real_v = bas_v + y;
+                    
+                    CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
+                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                }
+            }
+        }
 	}
 
     // 把算出来的结构重组成可以被电脑3D显示的 VTK Actor 对象
@@ -101,7 +124,7 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
     
     // 给打出来的字带上它的类型标记，方便找
-    std::string msg = "[神奇加速器 1(CGeoMesh)] GPU Dexel化总耗时: " + std::to_string(duration.count()) + " 毫秒 (ms)!\n";
+    std::string msg = "[(CGeoMesh01)] GPU Dexel Time: " + std::to_string(duration.count()) + "  (ms)!\n";
     OutputDebugStringA(msg.c_str());
     std::cout << msg;
 
@@ -163,13 +186,35 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
+        std::vector<float> res_starts(numWidth * numHeight);
+        std::vector<float> res_ends(numWidth * numHeight);
+        std::vector<char> res_valids(numWidth * numHeight);
+
 		ExecuteGPUDexelization(
             numWidth, numHeight, 
             axis0, _interval, 
             bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), dev_indices.data(), numTriangles, 
-            &dexel_set[axis0]
+            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+            dev_indices.data(), numTriangles, 
+            res_starts.data(), res_ends.data(), res_valids.data()
         );
+
+        int bas_h = dexel_set[axis0].get_min_h();
+        int bas_v = dexel_set[axis0].get_min_v();
+
+        for (int y = 0; y < numHeight; ++y) {
+            for (int x = 0; x < numWidth; ++x) {
+                int linearIndex = y * numWidth + x;
+                if (res_valids[linearIndex]) {
+                    int real_h = bas_h + x;
+                    int real_v = bas_v + y;
+                    
+                    CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
+                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                }
+            }
+        }
 	}
 
 	actor_ = updateDexelActor(); 
@@ -177,7 +222,7 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
     // [4. 秒表停止，打印时间]
     auto end_time = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
-    std::string msg = "[神奇加速器 2(CFCL_Mesh)] GPU Dexel化总耗时: " + std::to_string(duration.count()) + " 毫秒!\n";
+    std::string msg = "[(CFCL_Mesh02)] GPU Dexel TIME: " + std::to_string(duration.count()) + " ms\n";
     OutputDebugStringA(msg.c_str());
     std::cout << msg;
 
@@ -231,9 +276,33 @@ vtkActor_ptr CTriDexel::creatDexelModel(Mesh& _oneMesh, double _interval)
 		set_dexel(axis0, _interval);
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
+
+        std::vector<float> res_starts(numWidth * numHeight);
+        std::vector<float> res_ends(numWidth * numHeight);
+        std::vector<char> res_valids(numWidth * numHeight);
+
 		ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
             bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), dev_indices.data(), numTriangles, &dexel_set[axis0]);
+            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+            dev_indices.data(), numTriangles, 
+            res_starts.data(), res_ends.data(), res_valids.data());
+
+        int bas_h = dexel_set[axis0].get_min_h();
+        int bas_v = dexel_set[axis0].get_min_v();
+
+        for (int y = 0; y < numHeight; ++y) {
+            for (int x = 0; x < numWidth; ++x) {
+                int linearIndex = y * numWidth + x;
+                if (res_valids[linearIndex]) {
+                    int real_h = bas_h + x;
+                    int real_v = bas_v + y;
+                    
+                    CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
+                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                }
+            }
+        }
 	}
 
 	actor_ = updateDexelActor();
@@ -241,7 +310,7 @@ vtkActor_ptr CTriDexel::creatDexelModel(Mesh& _oneMesh, double _interval)
     // [4. 秒表停止，打印时间]
     auto end_time = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
-    std::string msg = "[神奇加速器 3(源 Mesh)] GPU Dexel化耗时: " + std::to_string(duration.count()) + " 毫秒!\n";
+    std::string msg = "[ ( Mesh03)] GPU Dexel Time: " + std::to_string(duration.count()) + " ms!\n";
     OutputDebugStringA(msg.c_str());
     std::cout << msg;
 
@@ -300,9 +369,32 @@ vtkActor_ptr CTriDexel::creatDexelModel(CDelaunayMesh& _oneMesh, double _interva
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
+        std::vector<float> res_starts(numWidth * numHeight);
+        std::vector<float> res_ends(numWidth * numHeight);
+        std::vector<char> res_valids(numWidth * numHeight);
+
 		ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
             bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), dev_indices.data(), numTriangles, &dexel_set[axis0]);
+            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+            dev_indices.data(), numTriangles, 
+            res_starts.data(), res_ends.data(), res_valids.data());
+
+        int bas_h = dexel_set[axis0].get_min_h();
+        int bas_v = dexel_set[axis0].get_min_v();
+
+        for (int y = 0; y < numHeight; ++y) {
+            for (int x = 0; x < numWidth; ++x) {
+                int linearIndex = y * numWidth + x;
+                if (res_valids[linearIndex]) {
+                    int real_h = bas_h + x;
+                    int real_v = bas_v + y;
+                    
+                    CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
+                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                }
+            }
+        }
 	}
 
 	actor_ = updateDexelActor();
@@ -310,7 +402,7 @@ vtkActor_ptr CTriDexel::creatDexelModel(CDelaunayMesh& _oneMesh, double _interva
     // [4. 拦截并打印跑分]
     auto end_time = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
-    std::string msg = "[神奇加速器 4(德劳内)] GPU Dexel化总耗时: " + std::to_string(duration.count()) + " 毫秒!\n";
+    std::string msg = "[mesh04] GPU Dexel Total Time: " + std::to_string(duration.count()) + " ms!\n";
     OutputDebugStringA(msg.c_str());
     std::cout << msg;
 
@@ -354,8 +446,32 @@ void CTriDexel::creatDexelModel2(CDelaunayMesh& _oneMesh, double _interval)
 			set_dexel(axis0, _interval);
             int numW = bbox.upper_scale[(axis0+1)%3] - bbox.lower_scale[(axis0+1)%3] + 1;
             int numH = bbox.upper_scale[(axis0+2)%3] - bbox.lower_scale[(axis0+2)%3] + 1;
+            
+            std::vector<float> res_starts(numW * numH);
+            std::vector<float> res_ends(numW * numH);
+            std::vector<char> res_valids(numW * numH);
+
             ExecuteGPUDexelization(numW, numH, axis0, _interval, bbox.lower[(axis0+1)%3], bbox.lower[(axis0+2)%3], bbox.lower[axis0], 
-                dev_vertices.data(), dev_indices.data(), numTriangles, &dexel_set[axis0]);
+                dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+                dev_indices.data(), numTriangles, 
+                res_starts.data(), res_ends.data(), res_valids.data());
+
+            int bas_h = dexel_set[axis0].get_min_h();
+            int bas_v = dexel_set[axis0].get_min_v();
+
+            for (int y = 0; y < numH; ++y) {
+                for (int x = 0; x < numW; ++x) {
+                    int linearIndex = y * numW + x;
+                    if (res_valids[linearIndex]) {
+                        int real_h = bas_h + x;
+                        int real_v = bas_v + y;
+                        
+                        CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
+                        theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                        dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                    }
+                }
+            }
 		}
 	}
 }
