@@ -72,11 +72,11 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\CAMToolsOCCDll;..\CAMToolsDll;$(MACHINETOOLSIMU)\vtk9.3.0\include\;$(MACHINETOOLSIMU)\qt6.2.5\include;$(MACHINETOOLSIMU)\qt6.2.5\include\QtGui;$(MACHINETOOLSIMU)\qt6.2.5\include\QtWidgets;$(MACHINETOOLSIMU)\qt6.2.5\include\QtOpenGLWidgets;$(MACHINETOOLSIMU)\qt6.2.5\include\QtOpenGL;$(MACHINETOOLSIMU)\qt6.2.5\include\QtCore;$(MACHINETOOLSIMU)\occ7.7.0\include\;$(MACHINETOOLSIMU)\CLAF_Mini\include;$(MACHINETOOLSIMU)\assimp\include;$(MACHINETOOLSIMU)\eigen3.4.0;$(MACHINETOOLSIMU)/fcl/include/;$(MACHINETOOLSIMU)\libccd-master\include;$(MACHINETOOLSIMU)\octomap-devel\include;$(MACHINETOOLSIMU)\boost1.83.0\include\boost-1_83;$(MACHINETOOLSIMU)\embree4.3.2.x64windows\include;$(MACHINETOOLSIMU)\SimpleDelaunay;$(MACHINETOOLSIMU)\CGAL-6.0.1\include;$(MACHINETOOLSIMU)\CGAL-6.0.1\auxiliary\gmp\include;$(MACHINETOOLSIMU)\TriangleMeshDistance\include;$(MACHINETOOLSIMU)\json\include;$(MACHINETOOLSIMU)\Visual Leak Detector\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\CAMToolsOCCDll;..\CAMToolsDll;D:\NVDIA CUDA\include;$(MACHINETOOLSIMU)\vtk9.3.0\include\;$(MACHINETOOLSIMU)\qt6.2.5\include;$(MACHINETOOLSIMU)\qt6.2.5\include\QtGui;$(MACHINETOOLSIMU)\qt6.2.5\include\QtWidgets;$(MACHINETOOLSIMU)\qt6.2.5\include\QtOpenGLWidgets;$(MACHINETOOLSIMU)\qt6.2.5\include\QtOpenGL;$(MACHINETOOLSIMU)\qt6.2.5\include\QtCore;$(MACHINETOOLSIMU)\occ7.7.0\include\;$(MACHINETOOLSIMU)\CLAF_Mini\include;$(MACHINETOOLSIMU)\assimp\include;$(MACHINETOOLSIMU)\eigen3.4.0;$(MACHINETOOLSIMU)/fcl/include/;$(MACHINETOOLSIMU)\libccd-master\include;$(MACHINETOOLSIMU)\octomap-devel\include;$(MACHINETOOLSIMU)\boost1.83.0\include\boost-1_83;$(MACHINETOOLSIMU)\embree4.3.2.x64windows\include;$(MACHINETOOLSIMU)\SimpleDelaunay;$(MACHINETOOLSIMU)\CGAL-6.0.1\include;$(MACHINETOOLSIMU)\CGAL-6.0.1\auxiliary\gmp\include;$(MACHINETOOLSIMU)\TriangleMeshDistance\include;$(MACHINETOOLSIMU)\json\include;$(MACHINETOOLSIMU)\Visual Leak Detector\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OpenMPSupport>true</OpenMPSupport>
       <MinimalRebuild>false</MinimalRebuild>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalOptions>/bigobj /Zm2000 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/bigobj /Zm200 %(AdditionalOptions)</AdditionalOptions>
       <DisableSpecificWarnings>4068;4038;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
@@ -84,6 +84,9 @@
       <AdditionalLibraryDirectories>..\..\x64\release\;$(MACHINETOOLSIMU)\vtk9.3.0\lib\;$(MACHINETOOLSIMU)\qt6.2.5\lib;$(MACHINETOOLSIMU)\assimp\lib;$(MACHINETOOLSIMU)\boost1.83.0\lib\;$(MACHINETOOLSIMU)\CLAF_Mini\lib\Release;$(MACHINETOOLSIMU)\fcl\lib;$(MACHINETOOLSIMU)\libccd-master\lib;$(MACHINETOOLSIMU)\octomap-devel\lib;$(MACHINETOOLSIMU)\embree4.3.2.x64windows\lib;$(MACHINETOOLSIMU)\CGAL-6.0.1\auxiliary\gmp\lib;$(MACHINETOOLSIMU)\Visual Leak Detector\lib\Win64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>cudart.lib;CAMToolsDll.lib;CAMToolsOCCDll.lib;mpfr.lib;gmpxx.lib;gmp.lib;tbb12.lib;embree4.lib;dynamicedt3d.lib;octomap.lib;octomath.lib;ccd.lib;fcl.lib;CLAF_API64.lib;assimp-vc143-mt.lib;zlibstatic.lib;Qt6Core5Compat.lib;Qt6Core.lib;Qt6Gui.lib;Qt6OpenGLWidgets.lib;Qt6Sql.lib;Qt6Widgets.lib;vtkcgns-9.3.lib;vtkChartsCore-9.3.lib;vtkCommonColor-9.3.lib;vtkCommonComputationalGeometry-9.3.lib;vtkCommonCore-9.3.lib;vtkCommonDataModel-9.3.lib;vtkCommonExecutionModel-9.3.lib;vtkCommonImplicitArrays-9.3.lib;vtkCommonMath-9.3.lib;vtkCommonMisc-9.3.lib;vtkCommonSystem-9.3.lib;vtkCommonTransforms-9.3.lib;vtkDICOMParser-9.3.lib;vtkDomainsChemistry-9.3.lib;vtkDomainsChemistryOpenGL2-9.3.lib;vtkdoubleconversion-9.3.lib;vtkexodusII-9.3.lib;vtkexpat-9.3.lib;vtkFiltersAMR-9.3.lib;vtkFiltersCellGrid-9.3.lib;vtkFiltersCore-9.3.lib;vtkFiltersDSP-9.3.lib;vtkFiltersExtraction-9.3.lib;vtkFiltersFlowPaths-9.3.lib;vtkFiltersGeneral-9.3.lib;vtkFiltersGeneric-9.3.lib;vtkFiltersGeometry-9.3.lib;vtkFiltersGeometryPreview-9.3.lib;vtkFiltersHybrid-9.3.lib;vtkFiltersHyperTree-9.3.lib;vtkFiltersImaging-9.3.lib;vtkFiltersModeling-9.3.lib;vtkFiltersParallel-9.3.lib;vtkFiltersParallelImaging-9.3.lib;vtkFiltersPoints-9.3.lib;vtkFiltersProgrammable-9.3.lib;vtkFiltersReduction-9.3.lib;vtkFiltersSelection-9.3.lib;vtkFiltersSMP-9.3.lib;vtkFiltersSources-9.3.lib;vtkFiltersStatistics-9.3.lib;vtkFiltersTensor-9.3.lib;vtkFiltersTexture-9.3.lib;vtkFiltersTopology-9.3.lib;vtkFiltersVerdict-9.3.lib;vtkfmt-9.3.lib;vtkfreetype-9.3.lib;vtkGeovisCore-9.3.lib;vtkgl2ps-9.3.lib;vtkglew-9.3.lib;vtkGUISupportQt-9.3.lib;vtkGUISupportQtQuick-9.3.lib;vtkGUISupportQtSQL-9.3.lib;vtkhdf5_hl-9.3.lib;vtkhdf5-9.3.lib;vtkImagingColor-9.3.lib;vtkImagingCore-9.3.lib;vtkImagingFourier-9.3.lib;vtkImagingGeneral-9.3.lib;vtkImagingHybrid-9.3.lib;vtkImagingMath-9.3.lib;vtkImagingMorphological-9.3.lib;vtkImagingSources-9.3.lib;vtkImagingStatistics-9.3.lib;vtkImagingStencil-9.3.lib;vtkInfovisCore-9.3.lib;vtkInfovisLayout-9.3.lib;vtkInteractionImage-9.3.lib;vtkInteractionStyle-9.3.lib;vtkInteractionWidgets-9.3.lib;vtkIOAMR-9.3.lib;vtkIOAsynchronous-9.3.lib;vtkIOCellGrid-9.3.lib;vtkIOCesium3DTiles-9.3.lib;vtkIOCGNSReader-9.3.lib;vtkIOChemistry-9.3.lib;vtkIOCityGML-9.3.lib;vtkIOCONVERGECFD-9.3.lib;vtkIOCore-9.3.lib;vtkIOEnSight-9.3.lib;vtkIOExodus-9.3.lib;vtkIOExport-9.3.lib;vtkIOExportGL2PS-9.3.lib;vtkIOExportPDF-9.3.lib;vtkIOFLUENTCFF-9.3.lib;vtkIOGeometry-9.3.lib;vtkIOHDF-9.3.lib;vtkIOImage-9.3.lib;vtkIOImport-9.3.lib;vtkIOInfovis-9.3.lib;vtkIOIOSS-9.3.lib;vtkIOLegacy-9.3.lib;vtkIOLSDyna-9.3.lib;vtkIOMINC-9.3.lib;vtkIOMotionFX-9.3.lib;vtkIOMovie-9.3.lib;vtkIONetCDF-9.3.lib;vtkIOOggTheora-9.3.lib;vtkIOParallel-9.3.lib;vtkIOParallelXML-9.3.lib;vtkIOPLY-9.3.lib;vtkIOSegY-9.3.lib;vtkIOSQL-9.3.lib;vtkioss-9.3.lib;vtkIOTecplotTable-9.3.lib;vtkIOVeraOut-9.3.lib;vtkIOVideo-9.3.lib;vtkIOXML-9.3.lib;vtkIOXMLParser-9.3.lib;vtkjpeg-9.3.lib;vtkjsoncpp-9.3.lib;vtkkissfft-9.3.lib;vtklibharu-9.3.lib;vtklibproj-9.3.lib;vtklibxml2-9.3.lib;vtkloguru-9.3.lib;vtklz4-9.3.lib;vtklzma-9.3.lib;vtkmetaio-9.3.lib;vtknetcdf-9.3.lib;vtkogg-9.3.lib;vtkParallelCore-9.3.lib;vtkParallelDIY-9.3.lib;vtkpng-9.3.lib;vtkpugixml-9.3.lib;vtkRenderingAnnotation-9.3.lib;vtkRenderingCellGrid-9.3.lib;vtkRenderingContext2D-9.3.lib;vtkRenderingContextOpenGL2-9.3.lib;vtkRenderingCore-9.3.lib;vtkRenderingFreeType-9.3.lib;vtkRenderingGL2PSOpenGL2-9.3.lib;vtkRenderingHyperTreeGrid-9.3.lib;vtkRenderingImage-9.3.lib;vtkRenderingLabel-9.3.lib;vtkRenderingLICOpenGL2-9.3.lib;vtkRenderingLOD-9.3.lib;vtkRenderingOpenGL2-9.3.lib;vtkRenderingQt-9.3.lib;vtkRenderingSceneGraph-9.3.lib;vtkRenderingUI-9.3.lib;vtkRenderingVolume-9.3.lib;vtkRenderingVolumeOpenGL2-9.3.lib;vtkRenderingVtkJS-9.3.lib;vtksqlite-9.3.lib;vtksys-9.3.lib;vtkTestingRendering-9.3.lib;vtktheora-9.3.lib;vtktiff-9.3.lib;vtkverdict-9.3.lib;vtkViewsContext2D-9.3.lib;vtkViewsCore-9.3.lib;vtkViewsInfovis-9.3.lib;vtkViewsQt-9.3.lib;vtkWrappingTools-9.3.lib;vtkzlib-9.3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <CudaCompile>
+      <Include>D:\NVDIA CUDA\include;%(Include)</Include>
+    </CudaCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -120,7 +123,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
     <ClCompile>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -378,6 +381,7 @@
     <ClInclude Include="defines_cgal.h" />
     <ClInclude Include="defines_occ.h" />
     <ClInclude Include="DexelCudaHelper.h" />
+    <ClInclude Include="DexelOptixShared.h" />
     <ClInclude Include="InfoPosMachineTool.h" />
     <ClInclude Include="InfoSetting.h" />
     <ClInclude Include="InfoTool.h" />
@@ -543,6 +547,9 @@
   <ItemGroup>
     <CudaCompile Include="..\CAMToolsCuda\kernel.cu">
       <FileType>Document</FileType>
+    </CudaCompile>
+    <CudaCompile Include="optix_device.cu">
+      <NvccCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ptx</NvccCompilation>
     </CudaCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

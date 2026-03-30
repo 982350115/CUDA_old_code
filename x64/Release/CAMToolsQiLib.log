@@ -1,10 +1,14 @@
-﻿  Reading Qt configuration (D:/CUDA/Library/DUTSIMU_Libs/DUTSIMU_Libs/qt6.2.5/bin/qmake)
-  Compiling CUDA source file ..\CAMToolsCuda\kernel.cu...
+﻿  Compiling CUDA source file ..\CAMToolsCuda\kernel.cu...
+  Compiling CUDA source file optix_device.cu...
   
-  D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib>"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\bin\nvcc.exe" -gencode=arch=compute_52,code=\"sm_52,compute_52\" --use-local-env -ccbin "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64" -x cu   -I..\CAMToolsOCCDll -I..\CAMToolsDll -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\vtk9.3.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGLWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGL -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\occ7.7.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CLAF_Mini\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\assimp\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\eigen3.4.0 -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs/fcl/include/ -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\libccd-master\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\octomap-devel\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\boost1.83.0\include\boost-1_83" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\embree4.3.2.x64windows\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\SimpleDelaunay -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\auxiliary\gmp\include" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\TriangleMeshDistance\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\json\include -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\Visual Leak Detector\include" -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include" -IC:\Users\123\AppData\Local\Temp\pzro350p.qkt -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -IC:\Users\123\AppData\Local\Temp\pzro350p.qkt -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\mkspecs\win32-msvc" -Ix64\Release\moc -Ix64\Release\uic -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include"     --keep-dir x64\Release  -maxrregcount=0    --machine 64 --compile -cudart static    -DCAMTOOLSQILIB_LIB -DQT_NO_DEBUG -D_USE_MATH_DEFINES -D_CRT_SECURE_NO_WARNINGS -D_WINDOWS -DUNICODE -D_UNICODE -DWIN32 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -DWIN64 -DNDEBUG -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -D_WINDLL -Xcompiler "/EHsc /W0 /nologo /O2 /FS   /MD " -Xcompiler "/Fdx64\Release\vc143.pdb" -o D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\x64\Release\kernel.cu.obj "D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsCuda\kernel.cu" 
+  D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib>"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\bin\nvcc.exe" -gencode=arch=compute_52,code=\"sm_52,compute_52\" --use-local-env -ccbin "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64" -x cu   -I"D:\NVDIA CUDA\include" -I..\CAMToolsOCCDll -I..\CAMToolsDll -I"D:\NVDIA CUDA\include" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\vtk9.3.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGLWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGL -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\occ7.7.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CLAF_Mini\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\assimp\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\eigen3.4.0 -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs/fcl/include/ -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\libccd-master\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\octomap-devel\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\boost1.83.0\include\boost-1_83" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\embree4.3.2.x64windows\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\SimpleDelaunay -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\auxiliary\gmp\include" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\TriangleMeshDistance\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\json\include -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\Visual Leak Detector\include" -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include" -IC:\Users\123\AppData\Local\Temp\1przu5ji.myb -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -IC:\Users\123\AppData\Local\Temp\1przu5ji.myb -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\mkspecs\win32-msvc" -Ix64\Release\moc -Ix64\Release\uic -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include"     --keep-dir x64\Release  -maxrregcount=0    --machine 64 --compile -cudart static    -DCAMTOOLSQILIB_LIB -DQT_NO_DEBUG -D_USE_MATH_DEFINES -D_CRT_SECURE_NO_WARNINGS -D_WINDOWS -DUNICODE -D_UNICODE -DWIN32 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -DWIN64 -DNDEBUG -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -D_WINDLL -Xcompiler "/EHsc /W0 /nologo /O2 /FS   /MD " -Xcompiler "/Fdx64\Release\vc143.pdb" -o D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\x64\Release\kernel.cu.obj "D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsCuda\kernel.cu" 
+  
+  D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib>"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\bin\nvcc.exe" -gencode=arch=compute_52,code=\"sm_52,compute_52\" --use-local-env -ccbin "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64" -x cu   -I"D:\NVDIA CUDA\include" -I..\CAMToolsOCCDll -I..\CAMToolsDll -I"D:\NVDIA CUDA\include" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\vtk9.3.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGLWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtOpenGL -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\occ7.7.0\include\ -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CLAF_Mini\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\assimp\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\eigen3.4.0 -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs/fcl/include/ -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\libccd-master\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\octomap-devel\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\boost1.83.0\include\boost-1_83" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\embree4.3.2.x64windows\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\SimpleDelaunay -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\include" -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\CGAL-6.0.1\auxiliary\gmp\include" -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\TriangleMeshDistance\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\json\include -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\Visual Leak Detector\include" -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include" -IC:\Users\123\AppData\Local\Temp\1przu5ji.myb -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtWidgets -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtGui -ID:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\include\QtCore -IC:\Users\123\AppData\Local\Temp\1przu5ji.myb -I"D:\CUDA\Library\DUTSIMU_Libs\DUTSIMU_Libs\qt6.2.5\mkspecs\win32-msvc" -Ix64\Release\moc -Ix64\Release\uic -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\include"     --keep-dir x64\Release  -maxrregcount=0    --machine 64 -ptx -cudart static  -DCAMTOOLSQILIB_LIB -DQT_NO_DEBUG -D_USE_MATH_DEFINES -D_CRT_SECURE_NO_WARNINGS -D_WINDOWS -DUNICODE -D_UNICODE -DWIN32 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -DWIN64 -DNDEBUG -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -D_WINDLL -o D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\x64\Release\optix_device.cu.obj "D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\optix_device.cu" 
+CUDACOMPILE : nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+  optix_device.cu
 CUDACOMPILE : nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
   kernel.cu
-  tmpxft_0000a434_00000000-7_kernel.cudafe1.cpp
+  tmpxft_00009360_00000000-7_kernel.cudafe1.cpp
   uic CDlgFileSet.ui
   uic CFormData.ui
   uic CFormDemonMachineTool.ui
@@ -18,9 +22,9 @@ CUDACOMPILE : nvcc warning : Support for offline compilation for architectures p
   uic CFormObstacleSet.ui
   uic CFormRename.ui
   uic CFormSetFix.ui
+  uic CFormSetHandle.ui
    D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\CFormDemonstrator.ui: Warning: The name 'layoutWidget' (QWidget) is already in use, defaulting to 'layoutWidget1'.
    D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsQiLib\CFormDemonstrator.ui: Warning: The name 'layoutWidget' (QWidget) is already in use, defaulting to 'layoutWidget2'.
-  uic CFormSetHandle.ui
   uic CFormSetMachineCoord.ui
   uic CFormSetMachineNode.ui
   uic CFormSetMobile.ui
@@ -98,6 +102,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CDatabase_mobile.cpp
   CDatabase_Order.cpp
   CDatabase_tool.cpp
+  正在生成代码...
+  正在编译...
   CDelaunayMesh.cpp
   CDelaunayToolBall.cpp
   CDelaunayToolCone.cpp
@@ -118,6 +124,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CFCLCollisionDetection.cpp
   CFCLObject.cpp
   CFormData.cpp
+  正在生成代码...
+  正在编译...
   CFormDemonMachineTool.cpp
   CFormDemonstrator.cpp
   CFormFrameSet.cpp
@@ -138,6 +146,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CFormShowWarning.cpp
   CGAL_Delaunay.cpp
   CGAL_model_STL.cpp
+  正在生成代码...
+  正在编译...
   CGAL_plane.cpp
   CGCodeParse.cpp
   CGCommonFunc.cpp
@@ -158,6 +168,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CMachineToolKine_SpindleBTableA.cpp
   CMachineToolKine_SpindleBTableC.cpp
   CMachineToolKine_SpindleCSpindleA.cpp
+  正在生成代码...
+  正在编译...
   CMachineToolKine_SpindleCSpindleB.cpp
   CMachineToolKine_TableATableB.cpp
   CMachineToolKine_TableATableC.cpp
@@ -178,6 +190,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CTriDexel.cpp
   Filter_OneDimention.cpp
   Filter_SixDimention.cpp
+  正在生成代码...
+  正在编译...
   InfoPosMachineTool.cpp
   InfoSetting.cpp
   InfoTool.cpp
@@ -198,6 +212,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   repository_machineNode.cpp
   repository_machineNode_A.cpp
   repository_machineNode_B.cpp
+  正在生成代码...
+  正在编译...
   repository_machineNode_Base.cpp
   repository_machineNode_C.cpp
   repository_machineNode_S.cpp
@@ -218,6 +234,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   repository_pointcloud.cpp
   repository_pointclouds.cpp
   repository_robot.cpp
+  正在生成代码...
+  正在编译...
   repository_robot_simuThread.cpp
   repository_simu.cpp
   repository_station.cpp
@@ -238,6 +256,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   VTK_Coord.cpp
   VTK_Lines.cpp
   VTK_STLMesh.cpp
+  正在生成代码...
+  正在编译...
   CAMToolsQiPlugin.cpp
   CAMToolsTreeModel.cpp
   CAMToolsTreeView.cpp
@@ -258,8 +278,11 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   CRobotParaJoints.cpp
   CRobotParaMatrixes.cpp
   QCAMToolsTreeWidget.cpp
+  正在生成代码...
+  正在编译...
   rc_iterator.cpp
   robot_component.cpp
+  正在生成代码...
   moc_CCsvTranslator_tool.cpp
   moc_CDlgFileSet.cpp
   moc_CFormDemonMachineTool.cpp
@@ -280,6 +303,8 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   moc_repository_machineTool.cpp
   moc_repository_machining_simuThread.cpp
   moc_repository_machineTool_simuThread.cpp
+  正在生成代码...
+  正在编译...
   moc_repository_path_simuThread.cpp
   moc_CFormInterfaceBase.cpp
   moc_CFormNewMobile.cpp
@@ -300,11 +325,14 @@ C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC\14.44.3
   moc_repository_path.cpp
   moc_repository_robot_simuThread.cpp
   moc_robot_module.cpp
+  正在生成代码...
+  正在编译...
   moc_command_concrete.cpp
   moc_repository_robot.cpp
   moc_CAMToolsQiPlugin.cpp
   moc_CAMToolsTreeModel.cpp
   moc_CAMToolsTreeView.cpp
   moc_QCAMToolsTreeWidget.cpp
+  正在生成代码...
     正在创建库 D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsVTK\\..\..\x64\Release\CAMToolsQiLib.lib 和对象 D:\CUDA\CAMtools\CAMtools\CAMtools\CAMToolsVTK\\..\..\x64\Release\CAMToolsQiLib.exp
   CAMToolsQiLib.vcxproj -> D:\CUDA\CAMtools\CAMtools\x64\Release\CAMToolsQiLib.dll

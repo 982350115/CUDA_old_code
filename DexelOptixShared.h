@@ -1,0 +1,30 @@
+#pragma once
+
+#include <optix.h>
+#include <cuda_runtime.h>
+
+// 存储在显存中，用于传回给 CPU 的相交线段数据结构
+struct CudaDexelSegment {
+    float t_start; // 射线进入模型的深度（距离）
+    float t_end;   // 射线穿出模型的深度
+    bool isValid;  // 这根射线是否真的碰到了模型
+};
+
+// 整个光追管线的常量参数池（Params），通过 optixLaunch 绑定并传给显卡的各个线程
+struct Params {
+    int gridWidth;      // X方向的射线数量
+    int gridHeight;     // Y方向的射线数量
+    int axis;           // 投射轴向 (0: 沿X轴, 1: 沿Y轴, 2: 沿Z轴)
+    float interval;     // 每次跨越的网格步长
+    
+    // 包围盒起点，用于推算每一根射线的真实 3D 坐标
+    float bboxMinX;     
+    float bboxMinY;     
+    float bboxMinZ;     
+    
+    // 硬件加速结构 (GAS / BVH树) 的游标句柄，显卡利用这个树极速检测交点
+    OptixTraversableHandle gasHandle; 
+    
+    // 指向显存中用于输出结果的数组首地址
+    CudaDexelSegment* outSegments;    
+};
