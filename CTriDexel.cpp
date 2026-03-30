@@ -50,13 +50,13 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
 		bbox.upper_scale[i] = (INT)(bbox.upper[i] / _interval) + 1;
 	}
 
-    // [2. 榨取模型数据] 
-    // 从 CGeoMesh 获取所有的点和面
+    // [2. 提取数据给 GPU] 
+    // GPU只认识一维连续内存，所以把顶点的 XYZ 和三角形的 3个顶点索引拆解合并到一维 std::vector 中。
     std::vector<CGeoPoint3D> points = _oneMesh.get_points();
     std::vector<faceIndex> triangles = _oneMesh.get_triangles();
 
-    int numVertices = points.size();
-    int numTriangles = triangles.size();
+    int numVertices = points.size();//三角形顶点坐标数量
+    int numTriangles = triangles.size();//顶点坐标索引数量
 
     // 申请两个纯数字的一维数组“大车厢”，作为给显卡的贡品
     std::vector<float> dev_vertices(numVertices * 3); 
@@ -85,41 +85,41 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
-        std::vector<float> res_starts(numWidth * numHeight);
+        std::vector<float> res_starts(numWidth * numHeight);//数组只记录一组进点和出点，不太行，要拓展
         std::vector<float> res_ends(numWidth * numHeight);
         std::vector<char> res_valids(numWidth * numHeight);
 
+        // 调用刚才定义的外部 CUDA 函数，真正将以上数据推去显卡做大量并行相交测试
         ExecuteGPUDexelization(
-            numWidth, numHeight, 
-            axis0, _interval, 
+            numWidth, numHeight, axis0, _interval, 
             bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-            dev_indices.data(), numTriangles, 
+            dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
             res_starts.data(), res_ends.data(), res_valids.data()
         );
 
-        int bas_h = dexel_set[axis0].get_min_h();
+        // 将 GPU 算完一维扁平数据解析并填回 CPU 的二维 Dexel 保存结构 (dexel_set) 里
+		int bas_h = dexel_set[axis0].get_min_h();//获取这个方向上的绝对索引起点（左上角）的 h 和 v 值，方便下面把 GPU 给的相对坐标转换回绝对坐标
         int bas_v = dexel_set[axis0].get_min_v();
 
         for (int y = 0; y < numHeight; ++y) {
             for (int x = 0; x < numWidth; ++x) {
-                int linearIndex = y * numWidth + x;
-                if (res_valids[linearIndex]) { // bool 为 true 说明这一根射线击中了目标
-                    int real_h = bas_h + x;
+                int linearIndex = y * numWidth + x;//将二维转化为1维
+                if (res_valids[linearIndex]) { // 如果射线有效（击中了表面）
+					int real_h = bas_h + x;//将GPU给的相对坐标转换回绝对坐标，因为GPU只知道它是从0开始的，而我们整个Dexel结构可能是从100开始的，所以要加上这个偏移量
                     int real_v = bas_v + y;
-                    
-                    CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
-                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
-                    dexel_set[axis0].set_dexel(real_h, real_v, theDex);
+                    // 保存每一根击中射线段(Z-depth 入口与出口)
+					CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);//先拿到这个格子里原本的Dexel对象（可能是空的），然后把GPU给的交点加入这个Dexel对象里
+					theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);//把GPU给的交点加入这个Dexel对象里
+					dexel_set[axis0].set_dexel(real_h, real_v, theDex);//再把这个Dexel对象放回这个格子里覆盖掉原来的（可能是空的）Dexel对象
                 }
             }
         }
 	}
 
-    // 把算出来的结构重组成可以被电脑3D显示的 VTK Actor 对象
+    // 把刚才获得的离散射线结构转换为 VTK 可以渲染的线条对象
 	actor_ = updateDexelActor();
 
-    // [4. 结束计时并输出跑分]
+    // [4. 结束计时并输出跑分] 打印耗时到调试窗口和控制台
     auto end_time = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
     
