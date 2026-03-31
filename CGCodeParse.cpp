@@ -395,7 +395,7 @@ std::vector<PTR_GElement> CGCodeParse::parseSentence2(int _id, QString sentence)
 				status.local_frame.SetRobotMatrix(0, 0, 0, 0, 0, 0);
 				break;
 			default:
-				qDebug() << "未知命令";
+				// qDebug() << "未知命令";
 				break;
 			}
 		}
@@ -442,7 +442,7 @@ std::vector<PTR_GElement> CGCodeParse::parseSentence2(int _id, QString sentence)
 				status.isReferenceBack = true;
 				break;
 			default:
-				qDebug() << "未知命令";
+				// qDebug() << "未知命令";
 				res_element = createNoShapeElement(sentence, status, lastPoint);
 				res_element_all.push_back(res_element);
 				break;
@@ -633,7 +633,7 @@ void CGCodeParse::CodeType(const QString& cmd, CodeMeaning& res)
 		}
 		else
 		{
-			qDebug() << "GCode Wrong in CGCodeParse.cpp function CodeType";
+			// qDebug() << "GCode Wrong in CGCodeParse.cpp function CodeType";
 		}
 	}
 
@@ -690,7 +690,7 @@ void CGCodeParse::CodeType(const QString& cmd, CodeMeaning& res)
 	//		}
 	//		else
 	//		{
-	//			qDebug() << "GCode Wrong in CGCodeParse.cpp function CodeType";
+	//			// qDebug() << "GCode Wrong in CGCodeParse.cpp function CodeType";
 	//		}
 	//	}
 	//}
@@ -1339,7 +1339,7 @@ PTR_GElement CGCodeParse::createArcElement(QString sentence, CGStatus status, CG
 //				status.ref_type = 1;
 //				break;
 //			default:
-//				qDebug() << "未知命令";
+//				// qDebug() << "未知命令";
 //				break;
 //			}
 //		}
@@ -1365,7 +1365,7 @@ PTR_GElement CGCodeParse::createArcElement(QString sentence, CGStatus status, CG
 //			res_element = createArcElement(sentence, status, lastPoint);
 //			break;
 //		default:
-//			qDebug() << "未知命令";
+//			// qDebug() << "未知命令";
 //			res_element = createNoShapeElement(sentence, status, lastPoint);
 //			break;
 //		}
@@ -1384,3 +1384,4 @@ PTR_GElement CGCodeParse::createArcElement(QString sentence, CGStatus status, CG
 //		return res_element;
 //	}
 //}
+

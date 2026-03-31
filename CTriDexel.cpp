@@ -89,13 +89,22 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
         std::vector<float> res_ends(numWidth * numHeight);
         std::vector<char> res_valids(numWidth * numHeight);
 
-        // 调用刚才定义的外部 CUDA 函数，真正将以上数据推去显卡做大量并行相交测试
-        ExecuteGPUDexelization(
-            numWidth, numHeight, axis0, _interval, 
-            bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
-            res_starts.data(), res_ends.data(), res_valids.data()
-        );
+        try {
+            // 调用刚才定义的外部 CUDA 函数，真正将以上数据推去显卡做大量并行相交测试
+            ExecuteGPUDexelization(
+                numWidth, numHeight, axis0, _interval, 
+                bbox.lower[0], bbox.lower[1], bbox.lower[2], 
+                dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
+                res_starts.data(), res_ends.data(), res_valids.data()
+            );
+        } catch (const std::exception& e) {
+            std::string err_msg = "GPU Dexelization Failed: ";
+            err_msg += e.what();
+            err_msg += "\n";
+            OutputDebugStringA(err_msg.c_str());
+            std::cerr << err_msg;
+            continue;
+        }
 
         // 将 GPU 算完一维扁平数据解析并填回 CPU 的二维 Dexel 保存结构 (dexel_set) 里
 		int bas_h = dexel_set[axis0].get_min_h();//获取这个方向上的绝对索引起点（左上角）的 h 和 v 值，方便下面把 GPU 给的相对坐标转换回绝对坐标
@@ -139,8 +148,8 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
     // [1. 秒表启动]
     auto start_time = std::chrono::high_resolution_clock::now();
 
-    // 从 FCL 最外层剥离出内部第一个真正长肉的网格 Mesh 体
-	Mesh oneMesh = _obj->get_mesh(0); 
+    // 从 FCL 最外层剥离出内部网格 Mesh 体（包含全部子 mesh）
+	Mesh oneMesh = _obj->get_all_mesh(); 
 
 	CGeoPoint3D min_p = _obj->get_min_point();
 	CGeoPoint3D max_p = _obj->get_max_point();
@@ -190,14 +199,22 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
         std::vector<float> res_ends(numWidth * numHeight);
         std::vector<char> res_valids(numWidth * numHeight);
 
-		ExecuteGPUDexelization(
-            numWidth, numHeight, 
-            axis0, _interval, 
-            bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-            dev_indices.data(), numTriangles, 
-            res_starts.data(), res_ends.data(), res_valids.data()
-        );
+		try {
+			ExecuteGPUDexelization(
+				numWidth, numHeight, 
+				axis0, _interval, 
+				bbox.lower[0], bbox.lower[1], bbox.lower[2], 
+				dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
+				res_starts.data(), res_ends.data(), res_valids.data()
+			);
+		} catch (const std::exception& e) {
+			std::string err_msg = "GPU Dexelization Failed: ";
+			err_msg += e.what();
+			err_msg += "\n";
+			OutputDebugStringA(err_msg.c_str());
+			std::cerr << err_msg;
+			continue;
+		}
 
         int bas_h = dexel_set[axis0].get_min_h();
         int bas_v = dexel_set[axis0].get_min_v();
@@ -281,11 +298,20 @@ vtkActor_ptr CTriDexel::creatDexelModel(Mesh& _oneMesh, double _interval)
         std::vector<float> res_ends(numWidth * numHeight);
         std::vector<char> res_valids(numWidth * numHeight);
 
-		ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
-            bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-            dev_indices.data(), numTriangles, 
-            res_starts.data(), res_ends.data(), res_valids.data());
+        try {
+		    ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
+                bbox.lower[0], bbox.lower[1], bbox.lower[2], 
+                dev_vertices.data(), numVertices, 
+                dev_indices.data(), numTriangles, 
+                res_starts.data(), res_ends.data(), res_valids.data());
+        } catch (const std::exception& e) {
+            std::string err_msg = "GPU Dexelization Failed: ";
+            err_msg += e.what();
+            err_msg += "\n";
+            OutputDebugStringA(err_msg.c_str());
+            std::cerr << err_msg;
+            continue; // 跳过当前轴的线素化，防止崩溃
+        }
 
         int bas_h = dexel_set[axis0].get_min_h();
         int bas_v = dexel_set[axis0].get_min_v();
@@ -373,11 +399,21 @@ vtkActor_ptr CTriDexel::creatDexelModel(CDelaunayMesh& _oneMesh, double _interva
         std::vector<float> res_ends(numWidth * numHeight);
         std::vector<char> res_valids(numWidth * numHeight);
 
-		ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
-            bbox.lower[(axis0 + 1) % 3], bbox.lower[(axis0 + 2) % 3], bbox.lower[axis0], 
-            dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-            dev_indices.data(), numTriangles, 
-            res_starts.data(), res_ends.data(), res_valids.data());
+		try {
+			ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
+				bbox.lower[0], bbox.lower[1], bbox.lower[2], 
+				dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+				dev_indices.data(), numTriangles, 
+				res_starts.data(), res_ends.data(), res_valids.data()
+			);
+		} catch (const std::exception& e) {
+			std::string err_msg = "GPU Dexelization Failed: ";
+			err_msg += e.what();
+			err_msg += "\n";
+			OutputDebugStringA(err_msg.c_str());
+			std::cerr << err_msg;
+			continue;
+		}
 
         int bas_h = dexel_set[axis0].get_min_h();
         int bas_v = dexel_set[axis0].get_min_v();
@@ -451,10 +487,19 @@ void CTriDexel::creatDexelModel2(CDelaunayMesh& _oneMesh, double _interval)
             std::vector<float> res_ends(numW * numH);
             std::vector<char> res_valids(numW * numH);
 
-            ExecuteGPUDexelization(numW, numH, axis0, _interval, bbox.lower[(axis0+1)%3], bbox.lower[(axis0+2)%3], bbox.lower[axis0], 
-                dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-                dev_indices.data(), numTriangles, 
-                res_starts.data(), res_ends.data(), res_valids.data());
+            try {
+                ExecuteGPUDexelization(numW, numH, axis0, _interval, bbox.lower[0], bbox.lower[1], bbox.lower[2], 
+                    dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
+                    dev_indices.data(), numTriangles, 
+                    res_starts.data(), res_ends.data(), res_valids.data());
+            } catch (const std::exception& e) {
+                std::string err_msg = "GPU Dexelization Failed: ";
+                err_msg += e.what();
+                err_msg += "\n";
+                OutputDebugStringA(err_msg.c_str());
+                std::cerr << err_msg;
+                continue;
+            }
 
             int bas_h = dexel_set[axis0].get_min_h();
             int bas_v = dexel_set[axis0].get_min_v();
@@ -483,7 +528,7 @@ void CTriDexel::setInterval(double _interval)
 	m_interval_ = _interval;
 }
 
-// 初始化特定平面上的 Dexel 结构环境
+// 初始化特定平面上的 Dexel 结构
 void CTriDexel::set_dexel(int plane_id, double _interval)
 {
 	int axis1 = (plane_id + 1) % 3;

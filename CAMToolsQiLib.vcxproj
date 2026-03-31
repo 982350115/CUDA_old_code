@@ -76,7 +76,7 @@
       <OpenMPSupport>true</OpenMPSupport>
       <MinimalRebuild>false</MinimalRebuild>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalOptions>/bigobj /Zm200 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/MP3 /bigobj /Zm2000</AdditionalOptions>
       <DisableSpecificWarnings>4068;4038;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
@@ -87,6 +87,19 @@
     <CudaCompile>
       <Include>D:\NVDIA CUDA\include;%(Include)</Include>
     </CudaCompile>
+    <PostBuildEvent>
+      <Command>if not exist "$(SolutionDir)x64\$(Configuration)\" mkdir "$(SolutionDir)x64\$(Configuration)\"
+
+if exist "$(ProjectDir)optix_device.ptx" (
+  copy /Y "$(ProjectDir)optix_device.ptx" "$(SolutionDir)x64\$(Configuration)\optix_device.ptx"
+) else if exist "$(IntDir)optix_device.ptx" (
+  copy /Y "$(IntDir)optix_device.ptx" "$(SolutionDir)x64\$(Configuration)\optix_device.ptx"
+) else (
+  echo [WARN] optix_device.ptx not found in ProjectDir/IntDir
+)
+
+exit /b 0</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -94,7 +107,7 @@
       <OpenMPSupport>true</OpenMPSupport>
       <MinimalRebuild>false</MinimalRebuild>
       <DisableSpecificWarnings>4068;4038;%(DisableSpecificWarnings)</DisableSpecificWarnings>
-      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/MP3 /bigobj /Zm2000</AdditionalOptions>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
     <Link>
@@ -105,7 +118,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
     <ClCompile>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+      <MultiProcessorCompilation>
+      </MultiProcessorCompilation>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -123,7 +137,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
     <ClCompile>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+      <MultiProcessorCompilation>
+      </MultiProcessorCompilation>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -550,6 +565,9 @@
     </CudaCompile>
     <CudaCompile Include="optix_device.cu">
       <NvccCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ptx</NvccCompilation>
+      <NvccCompilation Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ptx</NvccCompilation>
+      <CompileOut Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(CudaIntDirFullPath)\%(Filename).ptx</CompileOut>
+      <CompileOut Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(CudaIntDirFullPath)\%(Filename).ptx</CompileOut>
     </CudaCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
