@@ -13,7 +13,7 @@ extern "C" { __constant__ Params params; }
 
 // 射线负载（Payload），用来在单根射线穿越模型时携带记录的数据，后续会将数据汇总传输给最后的输出数组喵
 struct RayPayload {
-    float hits[16];   // 最多记录16个穿透交点
+    float hits[32];   // 最多记录32个穿透交点
     int hitCount;
 };
 
@@ -43,19 +43,26 @@ extern "C" __global__ void __raygen__dexel()
 	float3 rayOrigin;//射线起点
     float3 rayDir;//方向
 
-    // 根据外层传来的坐标系(axis)组装起点和方向
-    if (params.axis == 0) {       // YZ平面，沿X发生
-		rayOrigin = make_float3(params.bboxMinX - params.rayStartOffset, params.bboxMinY + idx.x * params.interval, params.bboxMinZ + idx.y * params.interval);//根据idx.x和idx.y计算出射线在YZ平面上的位置，起点沿X轴回退rayStartOffset距离
-		rayDir = make_float3(1.0f, 0.0f, 0.0f);//沿X轴发射
-    } 
-    else if (params.axis == 1) {  // ZX平面，沿Y发生
-        rayOrigin = make_float3(params.bboxMinX + idx.y * params.interval, params.bboxMinY - params.rayStartOffset, params.bboxMinZ + idx.x * params.interval);
-        rayDir = make_float3(0.0f, 1.0f, 0.0f);
-    } 
-    else {                        // XY平面，沿Z发生
-        rayOrigin = make_float3(params.bboxMinX + idx.x * params.interval, params.bboxMinY + idx.y * params.interval, params.bboxMinZ - params.rayStartOffset);
-        rayDir = make_float3(0.0f, 0.0f, 1.0f);
-    }
+	// 根据外层传来的坐标系(axis)组装起点和方向。
+	// 使用预存的绝对网格整数基准 (scale) 乘以步长进行完全对齐，避免模型漂移产生 CGAL 计算崩溃。
+	if (params.axis == 0) {       // YZ平面，沿X发生
+		float org_y = (params.scaleY + idx.x) * params.interval;
+		float org_z = (params.scaleZ + idx.y) * params.interval;
+		rayOrigin = make_float3(params.bboxMinX - params.rayStartOffset, org_y, org_z);
+		rayDir = make_float3(1.0f, 0.0f, 0.0f);
+	} 
+	else if (params.axis == 1) {  // ZX平面，沿Y发生
+		float org_z = (params.scaleZ + idx.x) * params.interval;
+		float org_x = (params.scaleX + idx.y) * params.interval;
+		rayOrigin = make_float3(org_x, params.bboxMinY - params.rayStartOffset, org_z);
+		rayDir = make_float3(0.0f, 1.0f, 0.0f);
+	} 
+	else {                        // XY平面，沿Z发生
+		float org_x = (params.scaleX + idx.x) * params.interval;
+		float org_y = (params.scaleY + idx.y) * params.interval;
+		rayOrigin = make_float3(org_x, org_y, params.bboxMinZ - params.rayStartOffset);
+		rayDir = make_float3(0.0f, 0.0f, 1.0f);
+	}
 
     // 准备行囊
     RayPayload payload;
@@ -91,28 +98,43 @@ extern "C" __global__ void __raygen__dexel()
         }
     }
 
-    // 过滤掉因为浮点精度误差导致的极近重复交点（如穿过三角形的共用边）
-    const float EPSILON = 1e-3f; // 判断两点重合的最小距离阈值，可根据模型单位精度调整
+    // 使用基于奇偶容差的分段重置算法（Even-Odd Grouping）消除贴面或共享边产生的破坏性共点
+    const float EPSILON = 1e-4f; // 判断两点重合的最小距离阈值，可根据模型单位精度调整
+    float valid_hits[32];
     int validHitCount = 0;
-    if (payload.hitCount > 0) {
-        float lastHit = payload.hits[0];
-        payload.hits[validHitCount++] = lastHit;
 
-        for (int i = 1; i < payload.hitCount; i++) {
-            if ((payload.hits[i] - lastHit) > EPSILON) {
-                lastHit = payload.hits[i];
-                payload.hits[validHitCount++] = lastHit;
+    int i = 0;
+    while (i < payload.hitCount) {
+        int groupSize = 1;
+        float groupT = payload.hits[i];
+        int j = i + 1;
+        // 扫过所有与当前点距离在 EPSILON 内的点，将它们聚为一组
+        while (j < payload.hitCount && (payload.hits[j] - groupT) <= EPSILON) {
+            groupSize++;
+            j++;
+        }
+
+        // 奇数次重合（如1, 3次）意味着射线真正发生了对实体的穿越或进出（内外状态反转）
+        // 偶数次（如2, 4次）表明射线恰好压入相邻平面的公共边、夹缝、外切，内外状态未变
+        if (groupSize % 2 != 0) {
+            if (validHitCount < 32) {
+                // 将相对距离 T 转换为模型空间下的绝对坐标 (World Coordinate)
+                float absCoord = groupT;
+                if (params.axis == 0)      absCoord += (params.bboxMinX - params.rayStartOffset);
+                else if (params.axis == 1) absCoord += (params.bboxMinY - params.rayStartOffset);
+                else                       absCoord += (params.bboxMinZ - params.rayStartOffset);
+
+                valid_hits[validHitCount++] = absCoord;
             }
         }
+        i = j;
     }
-    payload.hitCount = validHitCount;
 
-    // 记录单一方向所有线素的数据并输出（严格遵循目前的业务逻辑：只取进出端）
-    params.outSegments[linearIndex].isValid = 0;
-    if (payload.hitCount >= 2) {
-        params.outSegments[linearIndex].t_start = payload.hits[0];
-        params.outSegments[linearIndex].t_end   = payload.hits[1];
-        params.outSegments[linearIndex].isValid = 1;
+    // 记录单一方向所有线素的数据并输出
+    int finalCount = (validHitCount / 2) * 2; // 确保成对(偶数个点)
+    params.outSegments[linearIndex].hitCount = finalCount;
+    for (int k = 0; k < finalCount; k++) {
+        params.outSegments[linearIndex].hits[k] = valid_hits[k];
     }
 }
 
@@ -130,7 +152,7 @@ extern "C" __global__ void __anyhit__dexel()
     RayPayload* prd = reinterpret_cast<RayPayload*>(unpackPointer(p0, p1));
 
     // 记录交点深度
-    if (prd->hitCount < 16) {
+    if (prd->hitCount < 32) {
         prd->hits[prd->hitCount++] = hit_t;
     }
 

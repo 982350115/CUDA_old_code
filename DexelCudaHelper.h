@@ -10,4 +10,4 @@ extern "C" void ExecuteGPUDexelization(
     float* h_vertices, int numVertices,   // <---- 【新增】：加入这个通行证验证参数
     int* h_indices, int numTriangles, 
     // 穿出空数组
-    float* out_t_starts, float* out_t_ends, char* out_isValids);
+    float* out_hits, char* out_hitCounts);

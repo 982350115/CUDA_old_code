@@ -84,10 +84,20 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
         // 计算在这个指定方向上投射“射线阵列”的长、宽根数
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
-
-        std::vector<float> res_starts(numWidth * numHeight);//数组只记录一组进点和出点，不太行，要拓展
-        std::vector<float> res_ends(numWidth * numHeight);
-        std::vector<char> res_valids(numWidth * numHeight);
+        /*这两个数组是 CPU 用来接收 GPU 计算结果的“容器”。
+在 Dexel（线素化）算法中，系统会向 3D 模型发射一个密集的 2D 射线阵列（总数量为 numWidth * numHeight），来检测射线穿过模型的位置。
+具体作用如下：
+1.	res_hitCounts (命中次数统计)
+•	作用：记录每一根射线究竟穿透了模型多少次（有几个交点）。
+•	大小：numWidth * numHeight（每一根射线对应一个数字）。
+•	类型：使用 char（1字节）是为了节省内存，因为一条射线穿透模型的次数通常很少，远低于 char 的上限（255次）。
+2.	res_hits (交点深度数据)
+•	作用：记录每一根射线穿透模型的具体坐标位置（深度/Z轴值）。
+•	大小：numWidth * numHeight * 32。
+•	细节：乘以后面的 32 意味着在设计层面，限制了每根射线最多记录 32 个交点数据。
+如果一条射线穿透了模型（一进一出成对出现），GPU 就会把具体的坐标填入这个一维大数组的对应分段中。*/
+        std::vector<float> res_hits(numWidth * numHeight * 32);
+        std::vector<char> res_hitCounts(numWidth * numHeight);
 
         try {
             // 调用刚才定义的外部 CUDA 函数，真正将以上数据推去显卡做大量并行相交测试
@@ -95,7 +105,7 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
                 numWidth, numHeight, axis0, _interval, 
                 bbox.lower[0], bbox.lower[1], bbox.lower[2], 
                 dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
-                res_starts.data(), res_ends.data(), res_valids.data()
+                res_hits.data(), res_hitCounts.data()
             );
         } catch (const std::exception& e) {
             std::string err_msg = "GPU Dexelization Failed: ";
@@ -113,12 +123,15 @@ vtkActor_ptr CTriDexel::GPU_creatDexelModel(CGeoMesh& _oneMesh, double _interval
         for (int y = 0; y < numHeight; ++y) {
             for (int x = 0; x < numWidth; ++x) {
                 int linearIndex = y * numWidth + x;//将二维转化为1维
-                if (res_valids[linearIndex]) { // 如果射线有效（击中了表面）
+                int count = res_hitCounts[linearIndex];
+                if (count >= 2) { // 如果射线有效（击中了表面）
 					int real_h = bas_h + x;//将GPU给的相对坐标转换回绝对坐标，因为GPU只知道它是从0开始的，而我们整个Dexel结构可能是从100开始的，所以要加上这个偏移量
                     int real_v = bas_v + y;
                     // 保存每一根击中射线段(Z-depth 入口与出口)
 					CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);//先拿到这个格子里原本的Dexel对象（可能是空的），然后把GPU给的交点加入这个Dexel对象里
-					theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);//把GPU给的交点加入这个Dexel对象里
+                    for (int i = 0; i < count - 1; i += 2) {
+					    theDex.add_dexel_value((double)res_hits[linearIndex * 32 + i], (double)res_hits[linearIndex * 32 + i + 1]);//把GPU给的交点加入这个Dexel对象里
+                    }
 					dexel_set[axis0].set_dexel(real_h, real_v, theDex);//再把这个Dexel对象放回这个格子里覆盖掉原来的（可能是空的）Dexel对象
                 }
             }
@@ -195,9 +208,8 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
-        std::vector<float> res_starts(numWidth * numHeight);
-        std::vector<float> res_ends(numWidth * numHeight);
-        std::vector<char> res_valids(numWidth * numHeight);
+        std::vector<float> res_hits(numWidth * numHeight * 32);
+        std::vector<char> res_hitCounts(numWidth * numHeight);
 
 		try {
 			ExecuteGPUDexelization(
@@ -205,7 +217,7 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
 				axis0, _interval, 
 				bbox.lower[0], bbox.lower[1], bbox.lower[2], 
 				dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
-				res_starts.data(), res_ends.data(), res_valids.data()
+				res_hits.data(), res_hitCounts.data()
 			);
 		} catch (const std::exception& e) {
 			std::string err_msg = "GPU Dexelization Failed: ";
@@ -222,12 +234,15 @@ vtkActor_ptr CTriDexel::creatDexelModel(std::shared_ptr<CFCLObject>& _obj, doubl
         for (int y = 0; y < numHeight; ++y) {
             for (int x = 0; x < numWidth; ++x) {
                 int linearIndex = y * numWidth + x;
-                if (res_valids[linearIndex]) {
+                int count = res_hitCounts[linearIndex];
+                if (count >= 2) {
                     int real_h = bas_h + x;
                     int real_v = bas_v + y;
                     
                     CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
-                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    for (int i = 0; i < count - 1; i += 2) {
+                        theDex.add_dexel_value((double)res_hits[linearIndex * 32 + i], (double)res_hits[linearIndex * 32 + i + 1]);
+                    }
                     dexel_set[axis0].set_dexel(real_h, real_v, theDex);
                 }
             }
@@ -294,16 +309,15 @@ vtkActor_ptr CTriDexel::creatDexelModel(Mesh& _oneMesh, double _interval)
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
-        std::vector<float> res_starts(numWidth * numHeight);
-        std::vector<float> res_ends(numWidth * numHeight);
-        std::vector<char> res_valids(numWidth * numHeight);
+        std::vector<float> res_hits(numWidth * numHeight * 32);
+        std::vector<char> res_hitCounts(numWidth * numHeight);
 
         try {
 		    ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
                 bbox.lower[0], bbox.lower[1], bbox.lower[2], 
                 dev_vertices.data(), numVertices, 
                 dev_indices.data(), numTriangles, 
-                res_starts.data(), res_ends.data(), res_valids.data());
+                res_hits.data(), res_hitCounts.data());
         } catch (const std::exception& e) {
             std::string err_msg = "GPU Dexelization Failed: ";
             err_msg += e.what();
@@ -319,12 +333,15 @@ vtkActor_ptr CTriDexel::creatDexelModel(Mesh& _oneMesh, double _interval)
         for (int y = 0; y < numHeight; ++y) {
             for (int x = 0; x < numWidth; ++x) {
                 int linearIndex = y * numWidth + x;
-                if (res_valids[linearIndex]) {
+                int count = res_hitCounts[linearIndex];
+                if (count >= 2) {
                     int real_h = bas_h + x;
                     int real_v = bas_v + y;
                     
                     CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
-                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    for (int i = 0; i < count - 1; i += 2) {
+                        theDex.add_dexel_value((double)res_hits[linearIndex * 32 + i], (double)res_hits[linearIndex * 32 + i + 1]);
+                    }
                     dexel_set[axis0].set_dexel(real_h, real_v, theDex);
                 }
             }
@@ -395,16 +412,14 @@ vtkActor_ptr CTriDexel::creatDexelModel(CDelaunayMesh& _oneMesh, double _interva
         int numWidth  = bbox.upper_scale[(axis0 + 1) % 3] - bbox.lower_scale[(axis0 + 1) % 3] + 1;
         int numHeight = bbox.upper_scale[(axis0 + 2) % 3] - bbox.lower_scale[(axis0 + 2) % 3] + 1;
 
-        std::vector<float> res_starts(numWidth * numHeight);
-        std::vector<float> res_ends(numWidth * numHeight);
-        std::vector<char> res_valids(numWidth * numHeight);
+        std::vector<float> res_hits(numWidth * numHeight * 32);
+        std::vector<char> res_hitCounts(numWidth * numHeight);
 
 		try {
 			ExecuteGPUDexelization(numWidth, numHeight, axis0, _interval, 
 				bbox.lower[0], bbox.lower[1], bbox.lower[2], 
-				dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
-				dev_indices.data(), numTriangles, 
-				res_starts.data(), res_ends.data(), res_valids.data()
+				dev_vertices.data(), numVertices, dev_indices.data(), numTriangles, 
+				res_hits.data(), res_hitCounts.data()
 			);
 		} catch (const std::exception& e) {
 			std::string err_msg = "GPU Dexelization Failed: ";
@@ -421,12 +436,15 @@ vtkActor_ptr CTriDexel::creatDexelModel(CDelaunayMesh& _oneMesh, double _interva
         for (int y = 0; y < numHeight; ++y) {
             for (int x = 0; x < numWidth; ++x) {
                 int linearIndex = y * numWidth + x;
-                if (res_valids[linearIndex]) {
+                int count = res_hitCounts[linearIndex];
+                if (count >= 2) {
                     int real_h = bas_h + x;
                     int real_v = bas_v + y;
                     
                     CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
-                    theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                    for (int i = 0; i < count - 1; i += 2) {
+                        theDex.add_dexel_value((double)res_hits[linearIndex * 32 + i], (double)res_hits[linearIndex * 32 + i + 1]);
+                    }
                     dexel_set[axis0].set_dexel(real_h, real_v, theDex);
                 }
             }
@@ -483,15 +501,14 @@ void CTriDexel::creatDexelModel2(CDelaunayMesh& _oneMesh, double _interval)
             int numW = bbox.upper_scale[(axis0+1)%3] - bbox.lower_scale[(axis0+1)%3] + 1;
             int numH = bbox.upper_scale[(axis0+2)%3] - bbox.lower_scale[(axis0+2)%3] + 1;
             
-            std::vector<float> res_starts(numW * numH);
-            std::vector<float> res_ends(numW * numH);
-            std::vector<char> res_valids(numW * numH);
+            std::vector<float> res_hits(numW * numH * 32);
+            std::vector<char> res_hitCounts(numW * numH);
 
             try {
                 ExecuteGPUDexelization(numW, numH, axis0, _interval, bbox.lower[0], bbox.lower[1], bbox.lower[2], 
                     dev_vertices.data(), numVertices, // <---- 【新增】：在这里将提取的点数乖乖送过去！
                     dev_indices.data(), numTriangles, 
-                    res_starts.data(), res_ends.data(), res_valids.data());
+                    res_hits.data(), res_hitCounts.data());
             } catch (const std::exception& e) {
                 std::string err_msg = "GPU Dexelization Failed: ";
                 err_msg += e.what();
@@ -507,12 +524,16 @@ void CTriDexel::creatDexelModel2(CDelaunayMesh& _oneMesh, double _interval)
             for (int y = 0; y < numH; ++y) {
                 for (int x = 0; x < numW; ++x) {
                     int linearIndex = y * numW + x;
-                    if (res_valids[linearIndex]) {
+                    int count = res_hitCounts[linearIndex];
+                    if (count >= 2) {
                         int real_h = bas_h + x;
                         int real_v = bas_v + y;
                         
                         CDexel theDex = dexel_set[axis0].get_dexel(real_h, real_v);
-                        theDex.add_dexel_value((double)res_starts[linearIndex], (double)res_ends[linearIndex]);
+                        theDex.init_dexel_value(real_h, real_v);
+                        for (int i = 0; i < count - 1; i += 2) {
+                            theDex.add_dexel_value((double)res_hits[linearIndex * 32 + i], (double)res_hits[linearIndex * 32 + i + 1]);
+                        }
                         dexel_set[axis0].set_dexel(real_h, real_v, theDex);
                     }
                 }

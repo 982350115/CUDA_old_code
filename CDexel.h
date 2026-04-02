@@ -40,12 +40,12 @@ private:
 typedef std::shared_ptr<CDexel> PTR_Dexel;
 
 extern "C" void ExecuteGPUDexelization(
-    // 接收参数
-    int numWidth, int numHeight, 
-    int axis, double interval, 
-    double min_x, double min_y, double min_z, 
-    float* h_vertices, int numVertices,   // <---- 【新增】：加入这个通行证验证参数
-    int* h_indices, int numTriangles, 
-    // 穿出空数组
-    float* out_t_starts, float* out_t_ends, char* out_isValids);
+	// 接收参数
+	int numWidth, int numHeight, 
+	int axis, double interval, 
+	double min_x, double min_y, double min_z, 
+	float* h_vertices, int numVertices,   // <---- 【新增】：加入这个通行证验证参数
+	int* h_indices, int numTriangles, 
+	// 穿出空数组
+	float* out_hits, char* out_hitCounts);
 
